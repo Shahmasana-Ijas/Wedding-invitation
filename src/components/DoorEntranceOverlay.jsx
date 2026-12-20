@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Resets on every page refresh, stays opened during in-app route navigation
 let hasOpenedDoorsThisVisit = false;
@@ -14,50 +14,110 @@ function playDoorOpenSound() {
     }
     const now = ctx.currentTime;
 
-    // 1. Crisp brass latch unlock click
-    const latchOsc = ctx.createOscillator();
-    const latchGain = ctx.createGain();
-    latchOsc.type = 'triangle';
-    latchOsc.frequency.setValueAtTime(880, now);
-    latchOsc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
-    latchGain.gain.setValueAtTime(0.4, now);
-    latchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    latchOsc.connect(latchGain);
-    latchGain.connect(ctx.destination);
-    latchOsc.start(now);
-    latchOsc.stop(now + 0.11);
+    // 1. Soft metallic clink as the heavy brass flap lifts UP off the staple loop
+    const flapOsc = ctx.createOscillator();
+    const flapGain = ctx.createGain();
+    flapOsc.type = 'triangle';
+    flapOsc.frequency.setValueAtTime(1040, now);
+    flapOsc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
+    flapGain.gain.setValueAtTime(0.3, now);
+    flapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    flapOsc.connect(flapGain);
+    flapGain.connect(ctx.destination);
+    flapOsc.start(now);
+    flapOsc.stop(now + 0.12);
 
-    // 2. Audible wooden door creak + heavy swing (works clearly on phone/laptop speakers)
+    // 2. Filtered metallic scrape as the brass rod slides RIGHT through the 4 brackets
+    const slideStart = now + 0.3;
+    const slideDuration = 0.62;
+    const bufferSize = Math.floor(ctx.sampleRate * slideDuration);
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i += 1) {
+      noiseData[i] = Math.random() * 2 - 1;
+    }
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+
+    const scrapeFilter = ctx.createBiquadFilter();
+    scrapeFilter.type = 'bandpass';
+    scrapeFilter.frequency.setValueAtTime(1550, slideStart);
+    scrapeFilter.frequency.linearRampToValueAtTime(2250, slideStart + slideDuration * 0.55);
+    scrapeFilter.frequency.linearRampToValueAtTime(1250, slideStart + slideDuration);
+    scrapeFilter.Q.setValueAtTime(4.8, slideStart);
+
+    const scrapeGain = ctx.createGain();
+    scrapeGain.gain.setValueAtTime(0.001, slideStart);
+    scrapeGain.gain.linearRampToValueAtTime(0.18, slideStart + 0.08);
+    scrapeGain.gain.linearRampToValueAtTime(0.16, slideStart + slideDuration - 0.1);
+    scrapeGain.gain.exponentialRampToValueAtTime(0.001, slideStart + slideDuration);
+
+    noiseSource.connect(scrapeFilter);
+    scrapeFilter.connect(scrapeGain);
+    scrapeGain.connect(ctx.destination);
+    noiseSource.start(slideStart);
+    noiseSource.stop(slideStart + slideDuration + 0.02);
+
+    // 3. Solid brass stop-clack as the flap collar hits the middle bracket (B2)
+    const stopTime = slideStart + slideDuration;
+    const stopOsc = ctx.createOscillator();
+    const stopGain = ctx.createGain();
+    stopOsc.type = 'triangle';
+    stopOsc.frequency.setValueAtTime(680, stopTime);
+    stopOsc.frequency.exponentialRampToValueAtTime(150, stopTime + 0.1);
+    stopGain.gain.setValueAtTime(0.42, stopTime);
+    stopGain.gain.exponentialRampToValueAtTime(0.001, stopTime + 0.12);
+    stopOsc.connect(stopGain);
+    stopGain.connect(ctx.destination);
+    stopOsc.start(stopTime);
+    stopOsc.stop(stopTime + 0.13);
+
+    // 4. Gravity drop tap as the released flap settles against the door
+    const dropTime = now + 1.09;
+    const dropOsc = ctx.createOscillator();
+    const dropGain = ctx.createGain();
+    dropOsc.type = 'triangle';
+    dropOsc.frequency.setValueAtTime(860, dropTime);
+    dropOsc.frequency.exponentialRampToValueAtTime(260, dropTime + 0.07);
+    dropGain.gain.setValueAtTime(0.24, dropTime);
+    dropGain.gain.exponentialRampToValueAtTime(0.001, dropTime + 0.08);
+    dropOsc.connect(dropGain);
+    dropGain.connect(ctx.destination);
+    dropOsc.start(dropTime);
+    dropOsc.stop(dropTime + 0.09);
+
+    // 5. Audible wooden door creak + heavy swing synced to the doors parting (starts ~1.36s)
+    const doorStart = now + 1.36;
     const duration = 2.2;
     const creakOsc = ctx.createOscillator();
     const creakFilter = ctx.createBiquadFilter();
     const creakGain = ctx.createGain();
 
     creakOsc.type = 'sawtooth';
-    creakOsc.frequency.setValueAtTime(190, now + 0.12);
-    creakOsc.frequency.linearRampToValueAtTime(290, now + 0.85);
-    creakOsc.frequency.linearRampToValueAtTime(155, now + 1.85);
+    creakOsc.frequency.setValueAtTime(190, doorStart);
+    creakOsc.frequency.linearRampToValueAtTime(290, doorStart + 0.73);
+    creakOsc.frequency.linearRampToValueAtTime(155, doorStart + 1.73);
 
     creakFilter.type = 'bandpass';
-    creakFilter.frequency.setValueAtTime(520, now + 0.12);
-    creakFilter.frequency.linearRampToValueAtTime(880, now + 0.9);
-    creakFilter.frequency.linearRampToValueAtTime(380, now + duration);
-    creakFilter.Q.setValueAtTime(6, now + 0.12);
+    creakFilter.frequency.setValueAtTime(520, doorStart);
+    creakFilter.frequency.linearRampToValueAtTime(880, doorStart + 0.78);
+    creakFilter.frequency.linearRampToValueAtTime(380, doorStart + duration);
+    creakFilter.Q.setValueAtTime(6, doorStart);
 
-    creakGain.gain.setValueAtTime(0.001, now);
-    creakGain.gain.linearRampToValueAtTime(0.28, now + 0.35);
-    creakGain.gain.linearRampToValueAtTime(0.18, now + 1.3);
-    creakGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    creakGain.gain.setValueAtTime(0.001, doorStart);
+    creakGain.gain.linearRampToValueAtTime(0.28, doorStart + 0.25);
+    creakGain.gain.linearRampToValueAtTime(0.18, doorStart + 1.2);
+    creakGain.gain.exponentialRampToValueAtTime(0.001, doorStart + duration);
 
     creakOsc.connect(creakFilter);
     creakFilter.connect(creakGain);
     creakGain.connect(ctx.destination);
-    creakOsc.start(now + 0.12);
-    creakOsc.stop(now + duration);
+    creakOsc.start(doorStart);
+    creakOsc.stop(doorStart + duration);
 
     setTimeout(() => {
       ctx.close().catch(() => {});
-    }, (duration + 0.3) * 1000);
+    }, 4100);
   } catch {
     // Ignore audio errors if blocked by browser
   }
@@ -264,8 +324,360 @@ function DoorIslamicRosette() {
   );
 }
 
-function DoorPanel({ side, isOpening }) {
+function AldropBracket({ cx, cy = 24, idPrefix = 'r' }) {
+  return (
+    <g>
+      {/* Screw plate with rounded top & bottom ears */}
+      <rect
+        x={cx - 6.5}
+        y={cy - 16}
+        width="13"
+        height="32"
+        rx="3.2"
+        fill={`url(#${idPrefix}AldropBracketGold)`}
+        stroke="#4D3208"
+        strokeWidth="1"
+      />
+      {/* Top & bottom screw heads */}
+      <circle cx={cx} cy={cy - 11} r="1.8" fill="#3B2305" stroke="#F8E2A6" strokeWidth="0.5" />
+      <circle cx={cx} cy={cy + 11} r="1.8" fill="#3B2305" stroke="#F8E2A6" strokeWidth="0.5" />
+      {/* Dark socket bore behind the rod */}
+      <rect x={cx - 7.5} y={cy - 6} width="15" height="12" rx="2.5" fill="rgba(26,4,8,0.68)" />
+    </g>
+  );
+}
+
+function AldropBracketArch({ cx, cy = 24, idPrefix = 'r' }) {
+  return (
+    <g>
+      {/* Raised arched brass collar wrapping OVER the sliding rod */}
+      <rect
+        x={cx - 5.6}
+        y={cy - 7}
+        width="11.2"
+        height="14"
+        rx="2.6"
+        fill={`url(#${idPrefix}AldropCollarGold)`}
+        stroke="#4A2F08"
+        strokeWidth="0.95"
+      />
+      <line
+        x1={cx - 3.8}
+        y1={cy - 4.2}
+        x2={cx + 3.8}
+        y2={cy - 4.2}
+        stroke="#FFF8E2"
+        strokeWidth="0.95"
+        strokeOpacity="0.82"
+      />
+    </g>
+  );
+}
+
+/* Mounted physically on the LEFT door — swings open in 3D WITH the left door */
+function LeftDoorCatchBracket() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ transform: 'translateZ(6px)' }}
+      className="pointer-events-none absolute right-0 top-[calc(50%+min(126px,26dvh))] sm:top-[calc(50%+min(148px,28dvh))] h-[clamp(50px,15vw,96px)] max-h-[18dvh] aspect-[70/84] z-10 overflow-visible"
+    >
+      <svg
+        viewBox="0 0 70 84"
+        fill="none"
+        className="w-full h-full drop-shadow-[0_6px_12px_rgba(14,0,2,0.72)] overflow-visible"
+      >
+        <defs>
+          <linearGradient id="lAldropBracketGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FCE6A8" />
+            <stop offset="45%" stopColor="#CFA04A" />
+            <stop offset="100%" stopColor="#7C5417" />
+          </linearGradient>
+          <linearGradient id="lAldropCollarGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFF2CB" />
+            <stop offset="42%" stopColor="#DFB35E" />
+            <stop offset="100%" stopColor="#754F14" />
+          </linearGradient>
+        </defs>
+        {/* Catch bracket bolted 40 units left of the seam (x = 70 - 40 = 30) */}
+        <AldropBracket cx={30} cy={24} idPrefix="l" />
+        {/* Empty dark keeper loop rim visible once the rod pulls right */}
+        <rect x="24.5" y="19.5" width="11" height="9" rx="2.2" fill="#2A0308" stroke="#A67A2D" strokeWidth="1" />
+        <line x1="27" y1="21.5" x2="33" y2="21.5" stroke="#FCE8AE" strokeWidth="0.7" strokeOpacity="0.6" />
+      </svg>
+    </div>
+  );
+}
+
+/* Mounted physically on the RIGHT door — 3 brackets, staple loop, sliding rod, and 3D hinged flap all swing open WITH the right door */
+function RightDoorAldropHardware({ isUnlocked, isUnlocking }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ transform: 'translateZ(8px)' }}
+      className="pointer-events-none absolute left-0 top-[calc(50%+min(126px,26dvh))] sm:top-[calc(50%+min(148px,28dvh))] h-[clamp(50px,15vw,96px)] max-h-[18dvh] aspect-[198/84] z-20 overflow-visible"
+    >
+      {/* Layer 1: Fixed brackets back plates, staple loop, sliding brass rod, and front bracket arches */}
+      <svg
+        viewBox="0 0 198 84"
+        fill="none"
+        className="w-full h-full drop-shadow-[0_8px_16px_rgba(14,0,2,0.72)] overflow-visible"
+      >
+        <defs>
+          <linearGradient id="rAldropRodGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#8F651F" />
+            <stop offset="28%" stopColor="#FFF5D6" />
+            <stop offset="52%" stopColor="#E4BA66" />
+            <stop offset="82%" stopColor="#946820" />
+            <stop offset="100%" stopColor="#5E3E0B" />
+          </linearGradient>
+          <linearGradient id="rAldropBracketGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FCE6A8" />
+            <stop offset="45%" stopColor="#CFA04A" />
+            <stop offset="100%" stopColor="#7C5417" />
+          </linearGradient>
+          <linearGradient id="rAldropCollarGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFF2CB" />
+            <stop offset="42%" stopColor="#DFB35E" />
+            <stop offset="100%" stopColor="#754F14" />
+          </linearGradient>
+          <radialGradient id="rAldropKnobGold" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#FFF8E2" />
+            <stop offset="45%" stopColor="#E3B660" />
+            <stop offset="100%" stopColor="#6E4A10" />
+          </radialGradient>
+        </defs>
+
+        {/* Three fixed mounting brackets bolted to the RIGHT door: B3 (inner), B2 (mid), B1 (outer) */}
+        <AldropBracket cx={16} cy={24} idPrefix="r" />
+        <AldropBracket cx={116} cy={24} idPrefix="r" />
+        <AldropBracket cx={142} cy={24} idPrefix="r" />
+
+        {/* Fixed vertical brass staple loop bolted to the RIGHT door directly under the locked flap slot (cx = 36) */}
+        <g>
+          <rect
+            x="30"
+            y="49"
+            width="12"
+            height="18"
+            rx="3"
+            fill="url(#rAldropBracketGold)"
+            stroke="#4D3208"
+            strokeWidth="0.9"
+          />
+          <ellipse
+            cx="36"
+            cy="58"
+            rx="3.4"
+            ry="5.8"
+            fill="#2E0208"
+            stroke="#F4D790"
+            strokeWidth="2.1"
+          />
+        </g>
+
+        {/* Sliding Horizontal Brass Rod (locked: -52..148 across seam into left catch bracket; unlocked: +8..208 completely clear of seam!) */}
+        <g
+          style={{
+            transform: isUnlocked ? 'translateX(60px)' : 'translateX(0px)',
+            transition: isUnlocked
+              ? 'transform 640ms cubic-bezier(0.32, 0.08, 0.18, 1) 300ms'
+              : 'none',
+          }}
+        >
+          {/* Cylindrical rod shadow on door */}
+          <rect x="-52" y="21.5" width="200" height="9" rx="4.5" fill="rgba(16,0,3,0.38)" />
+          {/* Main cylindrical brass rod */}
+          <rect
+            x="-52"
+            y="19.5"
+            width="200"
+            height="9"
+            rx="4.5"
+            fill="url(#rAldropRodGold)"
+            stroke="#4F3409"
+            strokeWidth="0.95"
+          />
+          {/* Specular top highlight along rod */}
+          <line
+            x1="-47"
+            y1="22"
+            x2="143"
+            y2="22"
+            stroke="#FFFDF2"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            strokeOpacity="0.82"
+          />
+          {/* Left rounded brass tip (enters Left Catch Bracket when locked) */}
+          <circle
+            cx="-52"
+            cy="24"
+            r="4.5"
+            fill="url(#rAldropKnobGold)"
+            stroke="#4A3008"
+            strokeWidth="0.9"
+          />
+          {/* Right turned brass end knob */}
+          <circle
+            cx="148"
+            cy="24"
+            r="5.2"
+            fill="url(#rAldropKnobGold)"
+            stroke="#4A3008"
+            strokeWidth="0.95"
+          />
+        </g>
+
+        {/* Front arched collars of B3, B2, B1 over the rod for true 3D pass-through */}
+        <AldropBracketArch cx={16} cy={24} idPrefix="r" />
+        <AldropBracketArch cx={116} cy={24} idPrefix="r" />
+        <AldropBracketArch cx={142} cy={24} idPrefix="r" />
+
+        {/* Subtle golden glint at the seam the moment the rod clears it */}
+        {isUnlocking && (
+          <line
+            x1="0"
+            y1="6"
+            x2="0"
+            y2="46"
+            stroke="#FFF0B8"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            style={{
+              animation: 'aldropSeamGlowRight 580ms cubic-bezier(0.22, 1, 0.36, 1) 760ms both',
+            }}
+          />
+        )}
+      </svg>
+
+      {/* Layer 2: True 3D-hinged Brass Flap sliding inside the unobstructed bay (B3 -> B2) */}
+      <div
+        style={{
+          transform: isUnlocked ? 'translateX(30.303%)' : 'translateX(0%)',
+          transition: isUnlocked
+            ? 'transform 640ms cubic-bezier(0.32, 0.08, 0.18, 1) 300ms'
+            : 'none',
+        }}
+        className="absolute inset-0 pointer-events-none"
+      >
+        {/* Locked center x=36 (left edge 26, width 20) over rod centerline y=24 */}
+        <div
+          style={{
+            left: '13.131%',
+            width: '10.101%',
+            top: '21.428%',
+            height: '66.666%',
+            perspective: '240px',
+          }}
+          className="absolute"
+        >
+          {/* Dynamic cast shadow onto the door that pulls away & softens when flap lifts */}
+          <div
+            style={
+              isUnlocking
+                ? { animation: 'aldropFlapShadow 1300ms cubic-bezier(0.28, 0.08, 0.2, 1) both' }
+                : undefined
+            }
+            className="absolute inset-x-[4%] top-[18%] bottom-[4%] rounded-[3px] bg-black/45 blur-[2px]"
+          />
+
+          {/* 3D hinged engraved brass plate pivoting cleanly around the horizontal rod */}
+          <div
+            style={{
+              transformOrigin: 'center 10%',
+              transformStyle: 'preserve-3d',
+              animation: isUnlocking
+                ? 'aldropFlap3D 1300ms cubic-bezier(0.28, 0.08, 0.22, 1) both'
+                : 'none',
+            }}
+            className="relative w-full h-full"
+          >
+            <svg viewBox="0 0 20 56" fill="none" className="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="rFlapPlateGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#A97A2E" />
+                  <stop offset="24%" stopColor="#FFF0C6" />
+                  <stop offset="56%" stopColor="#DEB15D" />
+                  <stop offset="86%" stopColor="#AE7F30" />
+                  <stop offset="100%" stopColor="#6D490E" />
+                </linearGradient>
+              </defs>
+              {/* Wrapped cylindrical collar clutching the rod */}
+              <rect
+                x="0.5"
+                y="0.5"
+                width="19"
+                height="12"
+                rx="3"
+                fill="url(#rAldropCollarGold)"
+                stroke="#4A2F08"
+                strokeWidth="1"
+              />
+              {/* Engraved hanging flat brass plate */}
+              <rect
+                x="1"
+                y="10"
+                width="18"
+                height="44"
+                rx="2.2"
+                fill="url(#rFlapPlateGold)"
+                stroke="#4A2F08"
+                strokeWidth="1"
+              />
+              {/* Delicate etched inner frame */}
+              <rect
+                x="3.3"
+                y="12.5"
+                width="13.4"
+                height="39"
+                rx="1.5"
+                stroke="#6A460D"
+                strokeWidth="0.7"
+                strokeDasharray="1.8 1.5"
+              />
+              {/* Engraved diamond/petal motif */}
+              <path
+                d="M10 17 C13 20, 13 24, 10 27 C7 24, 7 20, 10 17 Z"
+                fill="#754F14"
+                fillOpacity="0.4"
+                stroke="#FFF2CB"
+                strokeWidth="0.6"
+              />
+              {/* Vertical slotted eye cutout (rests over the fixed staple loop when locked) */}
+              <rect
+                x="6.8"
+                y="34"
+                width="6.4"
+                height="13.5"
+                rx="3.2"
+                fill="#2E0208"
+                stroke="#533609"
+                strokeWidth="0.9"
+              />
+              {/* Brass staple tip peeking through the slot while locked */}
+              {!isUnlocked && (
+                <ellipse
+                  cx="10"
+                  cy="40.2"
+                  rx="2.1"
+                  ry="4.4"
+                  fill="none"
+                  stroke="#F4D790"
+                  strokeWidth="1.5"
+                />
+              )}
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DoorPanel({ side, isUnlocking, isOpening }) {
   const isLeft = side === 'left';
+  const isUnlocked = isUnlocking || isOpening;
 
   return (
     <div
@@ -278,13 +690,13 @@ function DoorPanel({ side, isOpening }) {
           : 'rotateY(0deg)',
         opacity: isOpening ? 0 : 1,
         transition:
-          'transform 4000ms cubic-bezier(0.42, 0, 0.14, 1) 220ms, opacity 950ms ease 3350ms',
+          'transform 4000ms cubic-bezier(0.42, 0, 0.14, 1) 120ms, opacity 950ms ease 3250ms',
         willChange: 'transform, opacity',
       }}
-      className={`relative w-1/2 h-full bg-crimson-damask flex items-center ${
+      className={`relative w-1/2 h-full bg-crimson-damask flex items-center overflow-visible ${
         isLeft
-          ? 'justify-end border-r-2 border-accent shadow-[16px_0_50px_rgba(20,0,4,0.65),inset_-24px_0_48px_rgba(20,0,4,0.5)]'
-          : 'justify-start border-l-2 border-accent shadow-[-16px_0_50px_rgba(20,0,4,0.65),inset_24px_0_48px_rgba(20,0,4,0.5)]'
+          ? 'z-10 justify-end border-r-2 border-accent shadow-[16px_0_50px_rgba(20,0,4,0.65),inset_-24px_0_48px_rgba(20,0,4,0.5)]'
+          : 'z-20 justify-start border-l-2 border-accent shadow-[-16px_0_50px_rgba(20,0,4,0.65),inset_24px_0_48px_rgba(20,0,4,0.5)]'
       }`}
     >
       {/* Metallic Gold Center Seam Astragal Molding */}
@@ -356,14 +768,29 @@ function DoorPanel({ side, isOpening }) {
       <div
         aria-hidden="true"
         className={`relative z-10 flex flex-col items-center ${
-          isLeft ? 'mr-[124px] sm:mr-[156px]' : 'ml-[124px] sm:ml-[156px]'
+          isLeft
+            ? 'mr-[min(124px,31vw)] sm:mr-[min(156px,24vw)]'
+            : 'ml-[min(124px,31vw)] sm:ml-[min(156px,24vw)]'
         }`}
       >
-        <div className="w-7 h-16 sm:w-9 sm:h-20 rounded-full bg-gradient-to-b from-[#9E7834] via-[#F2D28B] to-[#8C6422] border border-[#543A0C]/70 shadow-[0_6px_16px_rgba(15,0,3,0.6)] flex flex-col items-center justify-center gap-1 p-1">
+        <div
+          className={`w-7 h-16 sm:w-9 sm:h-20 rounded-full bg-gradient-to-b from-[#9E7834] via-[#F2D28B] to-[#8C6422] border border-[#543A0C]/70 flex flex-col items-center justify-center gap-1 p-1 transition-shadow duration-300 ${
+            isUnlocked
+              ? 'shadow-[0_6px_18px_rgba(15,0,3,0.6),0_0_14px_rgba(255,228,150,0.45)]'
+              : 'shadow-[0_6px_16px_rgba(15,0,3,0.6)]'
+          }`}
+        >
           <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#4A000C] border border-[#F2D28B]" />
           <span className="w-4 h-6 sm:w-5 sm:h-8 rounded-full border-[2.5px] border-[#FFF3D1] shadow-inner bg-[#5B0814]/40" />
         </div>
       </div>
+
+      {/* Physical Brass Aldrop Hardware bolted directly to each door leaf (swings in 3D with the doors!) */}
+      {isLeft ? (
+        <LeftDoorCatchBracket />
+      ) : (
+        <RightDoorAldropHardware isUnlocked={isUnlocked} isUnlocking={isUnlocking} />
+      )}
     </div>
   );
 }
@@ -371,10 +798,11 @@ function DoorPanel({ side, isOpening }) {
 export default function DoorEntranceOverlay() {
   const [phase, setPhase] = useState(() =>
     hasOpenedDoorsThisVisit ? 'done' : 'closed'
-  ); // 'closed' | 'opening' | 'greeting' | 'done'
+  ); // 'closed' | 'unlocking' | 'opening' | 'done'
+  const timersRef = useRef([]);
 
   useEffect(() => {
-    if (phase === 'closed') {
+    if (phase === 'closed' || phase === 'unlocking') {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -384,19 +812,34 @@ export default function DoorEntranceOverlay() {
     };
   }, [phase]);
 
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
   if (phase === 'done') return null;
 
+  const isUnlocking = phase === 'unlocking';
   const isOpening = phase === 'opening';
+  const isUnlocked = isUnlocking || isOpening;
 
   const handleOpen = () => {
     if (phase !== 'closed') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     playDoorOpenSound();
     hasOpenedDoorsThisVisit = true;
-    setPhase('opening');
-    setTimeout(() => {
+    setPhase('unlocking');
+
+    // After the physical 3D aldrop lift -> slide right -> drop completes (~1320ms), part the doors
+    const openTimer = setTimeout(() => {
+      setPhase('opening');
+    }, 1320);
+    const doneTimer = setTimeout(() => {
       setPhase('done');
-    }, 3200);
+    }, 1320 + 3200);
+    timersRef.current = [openTimer, doneTimer];
   };
 
   return (
@@ -413,9 +856,57 @@ export default function DoorEntranceOverlay() {
       }}
       style={{ perspective: '2600px' }}
       className={`fixed inset-0 z-[60] flex overflow-x-clip overflow-y-visible select-none cursor-pointer focus:outline-none ${
-        isOpening ? 'pointer-events-none' : ''
+        isUnlocked ? 'pointer-events-none' : ''
       }`}
     >
+      <style>{`
+        @keyframes aldropFlap3D {
+          0% { transform: rotateX(0deg); }
+          22% { transform: rotateX(66deg); }
+          72% { transform: rotateX(58deg); }
+          85% { transform: rotateX(-11deg); }
+          93% { transform: rotateX(5deg); }
+          100% { transform: rotateX(0deg); }
+        }
+        @keyframes aldropFlapShadow {
+          0% { opacity: 0.72; transform: translateY(0) scaleY(1); }
+          22% { opacity: 0.25; transform: translateY(10px) scaleY(0.55); }
+          72% { opacity: 0.28; transform: translateY(8px) scaleY(0.6); }
+          85% { opacity: 0.78; transform: translateY(0) scaleY(1.04); }
+          100% { opacity: 0.72; transform: translateY(0) scaleY(1); }
+        }
+        @keyframes aldropSeamGlowRight {
+          0% { opacity: 0; }
+          40% { opacity: 0.95; }
+          100% { opacity: 0; }
+        }
+        @keyframes unlockRingWave {
+          0% { transform: scale(0.96); opacity: 0.9; }
+          100% { transform: scale(1.24); opacity: 0; }
+        }
+        @keyframes medallionUnlockPulse {
+          0% { transform: scale(1); }
+          35% { transform: scale(1.03); }
+          100% { transform: scale(1); }
+        }
+        @keyframes salamBackdropFade {
+          0%, 75% { opacity: 1; }
+          100% { opacity: 0; }
+        }
+        @keyframes salamReveal {
+          0% { opacity: 0; transform: translateY(12px) scale(0.92); filter: blur(4px); }
+          22% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+          78% { opacity: 1; transform: translateY(0) scale(1.02); filter: blur(0); }
+          100% { opacity: 0; transform: translateY(-8px) scale(1.04); filter: blur(2px); }
+        }
+        @keyframes salamLineExpand {
+          0% { transform: scaleX(0); opacity: 0; }
+          28% { transform: scaleX(1); opacity: 0.75; }
+          78% { transform: scaleX(1); opacity: 0.75; }
+          100% { transform: scaleX(0.4); opacity: 0; }
+        }
+      `}</style>
+
       {/* Animated Assalamu Alaikum greeting revealed behind the parting doors */}
       {isOpening && (
         <div
@@ -424,30 +915,12 @@ export default function DoorEntranceOverlay() {
           }}
           className="pointer-events-none absolute inset-0 bg-damask flex flex-col items-center justify-center px-gutter-lg text-center"
         >
-          <style>{`
-            @keyframes salamBackdropFade {
-              0%, 75% { opacity: 1; }
-              100% { opacity: 0; }
-            }
-            @keyframes salamReveal {
-              0% { opacity: 0; transform: translateY(12px) scale(0.92); filter: blur(4px); }
-              22% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-              78% { opacity: 1; transform: translateY(0) scale(1.02); filter: blur(0); }
-              100% { opacity: 0; transform: translateY(-8px) scale(1.04); filter: blur(2px); }
-            }
-            @keyframes salamLineExpand {
-              0% { transform: scaleX(0); opacity: 0; }
-              28% { transform: scaleX(1); opacity: 0.75; }
-              78% { transform: scaleX(1); opacity: 0.75; }
-              100% { transform: scaleX(0.4); opacity: 0; }
-            }
-          `}</style>
           <div
             style={{ animation: 'salamReveal 2800ms cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
             className="flex flex-col items-center"
           >
             <p
-              className="font-arabic text-4xl sm:text-5xl text-light-primary mb-3 drop-shadow-[0_2px_10px_rgba(122,12,26,0.12)]"
+              className="font-arabic text-[clamp(1.75rem,7vw,3rem)] text-light-primary mb-3 drop-shadow-[0_2px_10px_rgba(122,12,26,0.12)]"
               dir="rtl"
               lang="ar"
             >
@@ -456,9 +929,9 @@ export default function DoorEntranceOverlay() {
             <span
               aria-hidden="true"
               style={{ animation: 'salamLineExpand 2800ms cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
-              className="h-px w-28 bg-accent mb-3 origin-center"
+              className="h-px w-24 sm:w-28 bg-accent mb-3 origin-center"
             />
-            <p className="font-script text-3xl sm:text-4xl text-light-primary">
+            <p className="font-script text-[clamp(1.65rem,6vw,2.5rem)] text-light-primary">
               Assalamu Alaikum
             </p>
           </div>
@@ -469,15 +942,15 @@ export default function DoorEntranceOverlay() {
       <div
         aria-hidden="true"
         style={{
-          transition: 'opacity 2800ms cubic-bezier(0.22, 1, 0.36, 1) 300ms',
+          transition: 'opacity 2800ms cubic-bezier(0.22, 1, 0.36, 1) 200ms',
         }}
         className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2A040A]/55 via-[#FFF6E5]/20 to-[#2A040A]/55 ${
           isOpening ? 'opacity-0' : 'opacity-100'
         }`}
       />
 
-      <DoorPanel side="left" isOpening={isOpening} />
-      <DoorPanel side="right" isOpening={isOpening} />
+      <DoorPanel side="left" isUnlocking={isUnlocking} isOpening={isOpening} />
+      <DoorPanel side="right" isUnlocking={isUnlocking} isOpening={isOpening} />
 
       {/* Center Royal Seal Medallion (unlocks & dissolves gracefully before doors part) */}
       <div
@@ -485,41 +958,73 @@ export default function DoorEntranceOverlay() {
           transition:
             'opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className={`absolute inset-0 flex flex-col items-center justify-center px-gutter-lg ${
+        className={`absolute inset-0 z-30 flex flex-col items-center justify-center px-gutter-lg ${
           isOpening ? 'opacity-0 scale-90' : 'opacity-100 scale-100'
         }`}
       >
-        <div className="relative group">
-          {!isOpening && (
+        <div
+          className="relative group"
+          style={
+            isUnlocking
+              ? { animation: 'medallionUnlockPulse 650ms cubic-bezier(0.22, 1, 0.36, 1) both' }
+              : undefined
+          }
+        >
+          {!isUnlocked && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -inset-2 rounded-full border border-light-secondary-container/60 animate-sound-pulse"
             />
           )}
 
-          <div className="relative rounded-full p-1.5 bg-gradient-to-b from-[#FFFDF9] via-[#FAF0DF] to-[#EDD5AE] border-2 border-accent shadow-[0_14px_44px_rgba(25,0,5,0.65)] transition-transform duration-300 group-hover:scale-[1.03]">
-            <div className="w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-damask-rich border border-accent/70 p-4 flex flex-col items-center justify-center text-center gap-1.5">
+          {isUnlocking && (
+            <span
+              aria-hidden="true"
+              style={{
+                animation: 'unlockRingWave 750ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both',
+              }}
+              className="pointer-events-none absolute -inset-2 rounded-full border-2 border-[#FFE6A3] shadow-[0_0_24px_rgba(255,230,163,0.65)]"
+            />
+          )}
+
+          <div
+            className={`relative rounded-full p-1.5 bg-gradient-to-b from-[#FFFDF9] via-[#FAF0DF] to-[#EDD5AE] border-2 border-accent transition-all duration-300 group-hover:scale-[1.03] ${
+              isUnlocking
+                ? 'shadow-[0_14px_44px_rgba(25,0,5,0.65),0_0_36px_rgba(255,228,150,0.65)]'
+                : 'shadow-[0_14px_44px_rgba(25,0,5,0.65)]'
+            }`}
+          >
+            <div className="w-[min(16rem,62vw,48dvh)] h-[min(16rem,62vw,48dvh)] min-w-[176px] min-h-[176px] rounded-full bg-damask-rich border border-accent/70 p-3 sm:p-4 flex flex-col items-center justify-center text-center gap-1 sm:gap-1.5">
               <p
-                className="font-arabic text-body-lg sm:text-headline-md text-light-primary"
+                className="font-arabic text-[clamp(0.95rem,4.2vw,1.375rem)] leading-snug text-light-primary"
                 dir="rtl"
                 lang="ar"
               >
                 بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
               </p>
-              <span className="font-label text-[9.5px] uppercase tracking-[0.22em] text-light-secondary">
-                Nikah Invitation
+              <span className="font-label text-[clamp(8px,2.2vw,9.5px)] uppercase tracking-[0.18em] sm:tracking-[0.22em] text-light-secondary">
+                Wedding Invitation
               </span>
-              <p className="font-script text-[26px] sm:text-[32px] leading-tight text-light-primary pt-0.5">
+              <p className="font-script text-[clamp(1.35rem,6vw,2rem)] leading-tight text-light-primary pt-0.5">
                 Sanah &amp; Ijas
               </p>
-              <span className="font-label text-[10px] uppercase tracking-[0.18em] text-light-on-surface-variant">
+              <span className="font-label text-[clamp(8.5px,2.4vw,10px)] uppercase tracking-[0.15em] sm:tracking-[0.18em] text-light-on-surface-variant">
                 April 1, 2027
               </span>
 
-              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-crimson-damask border border-accent px-4 py-1.5 font-label text-[10px] uppercase tracking-[0.2em] text-light-on-primary shadow-sm">
-                <span>Tap To Open</span>
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  auto_awesome
+              <span
+                className={`mt-1.5 sm:mt-2 inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-accent px-3 sm:px-4 py-1 sm:py-1.5 font-label text-[clamp(8.5px,2.4vw,10px)] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-light-on-primary shadow-sm transition-colors duration-300 whitespace-nowrap ${
+                  isUnlocked
+                    ? 'bg-[#8F1B2C] shadow-[0_0_16px_rgba(255,228,150,0.55)]'
+                    : 'bg-crimson-damask'
+                }`}
+              >
+                <span>{isUnlocked ? 'Unlocked' : 'Tap To Open'}</span>
+                <span
+                  className="material-symbols-outlined text-[13px] sm:text-[14px] transition-transform duration-300"
+                  aria-hidden="true"
+                >
+                  {isUnlocked ? 'lock_open' : 'lock'}
                 </span>
               </span>
             </div>

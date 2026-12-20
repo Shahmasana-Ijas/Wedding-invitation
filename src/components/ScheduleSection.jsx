@@ -14,7 +14,7 @@ export default function ScheduleSection() {
   return (
     <section
       id="schedule"
-      className="bg-damask-rich py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
+      className="bg-damask-rich py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
     >
       <div className="max-w-6xl mx-auto flex flex-col gap-gutter-md lg:gap-gutter-xl">
         <ScrollReveal
@@ -57,7 +57,7 @@ export default function ScheduleSection() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => dispatch(setScheduleFilter(tab.filter))}
-                    className={`flex-1 md:flex-initial rounded-full px-gutter-sm lg:px-gutter-lg py-gutter-xs lg:py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                    className={`flex-1 md:flex-initial rounded-full px-2.5 sm:px-gutter-md lg:px-gutter-lg py-2 min-h-[40px] font-label text-[11px] min-[360px]:text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change ${
                       isActive
                         ? 'bg-light-primary text-light-on-primary'
                         : 'text-light-on-surface-variant hover:text-light-on-surface'
@@ -74,7 +74,7 @@ export default function ScheduleSection() {
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md lg:gap-gutter-lg items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md lg:gap-gutter-lg items-stretch">
           {visibleEvents.map((event, idx) => (
             <ScrollReveal key={event.id} variant="fade-up" delay={idx * 110} className="h-full">
               <article
@@ -82,7 +82,7 @@ export default function ScheduleSection() {
               data-component-id="card-elevated"
               data-component-type="card"
               data-component-variant="elevated"
-              className="h-full rounded-lg bg-light-surface border border-accent shadow-[0_2px_14px_rgba(110,13,27,0.05)] p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-md"
+              className="h-full rounded-lg bg-light-surface border border-accent shadow-[0_2px_14px_rgba(110,13,27,0.05)] p-5 sm:p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-md"
             >
               <div className="flex flex-col gap-gutter-xs lg:gap-gutter-sm">
                 <span

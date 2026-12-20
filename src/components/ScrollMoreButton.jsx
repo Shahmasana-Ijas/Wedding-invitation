@@ -48,7 +48,7 @@ export default function ScrollMoreButton() {
   return (
     <div
       aria-hidden={isHidden}
-      className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-out ${
+      className={`scroll-more-pill fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] transition-all duration-300 ease-out ${
         isHidden ? 'opacity-0 translate-y-3 pointer-events-none' : 'opacity-100 translate-y-0'
       }`}
     >
@@ -57,9 +57,9 @@ export default function ScrollMoreButton() {
         onClick={handleClick}
         tabIndex={isHidden ? -1 : 0}
         aria-label="Scroll for more"
-        className="group rounded-full bg-crimson-damask border-2 border-white/90 ring-1 ring-accent/80 shadow-[0_0_16px_rgba(255,255,255,0.75),0_12px_32px_rgba(74,0,12,0.38)] pl-5 pr-2 py-1.5 inline-flex items-center gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.85),0_16px_36px_rgba(74,0,12,0.45)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="group rounded-full bg-crimson-damask border-2 border-white/90 ring-1 ring-accent/80 shadow-[0_0_16px_rgba(255,255,255,0.75),0_12px_32px_rgba(74,0,12,0.38)] pl-4 sm:pl-5 pr-2 py-1.5 inline-flex items-center gap-2 sm:gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.85),0_16px_36px_rgba(74,0,12,0.45)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
-        <span className="font-label text-[10.5px] leading-4 uppercase tracking-[0.24em] text-light-on-primary whitespace-nowrap">
+        <span className="font-label text-[9.5px] min-[360px]:text-[10.5px] leading-4 uppercase tracking-[0.18em] min-[360px]:tracking-[0.24em] text-light-on-primary whitespace-nowrap">
           Scroll For More
         </span>
         <span className="w-7 h-7 rounded-full bg-gradient-to-b from-[#FFFDF9] to-[#F3DFBC] border border-accent inline-flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-105">

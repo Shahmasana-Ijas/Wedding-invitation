@@ -106,7 +106,7 @@ export default function WeddingAudioPlayer() {
     <>
       <audio ref={audioRef} src={weddingAudio} preload="auto" onEnded={handleEnded} />
 
-      <div className="fixed top-4 right-4 sm:top-5 sm:right-5 z-50">
+      <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] sm:top-[max(1.25rem,env(safe-area-inset-top))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-50">
         {isPlaying && (
           <>
             <span

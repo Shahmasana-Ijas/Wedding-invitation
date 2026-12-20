@@ -5,7 +5,7 @@ export default function FooterDua() {
   return (
     <footer
       id="dua"
-      className="relative bg-crimson-damask text-light-on-primary py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl text-center border-t border-accent"
+      className="relative bg-crimson-damask text-light-on-primary pt-section-sm pb-[max(3rem,calc(env(safe-area-inset-bottom)+2rem))] lg:pt-section-lg lg:pb-[max(4rem,calc(env(safe-area-inset-bottom)+2.5rem))] px-4 sm:px-gutter-lg lg:px-gutter-xl text-center border-t border-accent"
     >
       <ScrollReveal
         variant="fade-up"
@@ -13,7 +13,7 @@ export default function FooterDua() {
         className="max-w-3xl mx-auto"
         innerClassName="flex flex-col items-center gap-gutter-sm lg:gap-gutter-md"
       >
-        <p className="font-arabic text-headline-md lg:text-headline-lg text-light-on-primary" dir="rtl" lang="ar">
+        <p className="font-arabic text-[clamp(1.2rem,5vw,1.875rem)] text-light-on-primary break-words" dir="rtl" lang="ar">
           بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
         </p>
         <p

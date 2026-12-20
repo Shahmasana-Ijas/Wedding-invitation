@@ -5,7 +5,7 @@ export default function VenueSection() {
   return (
     <section
       id="venue"
-      className="bg-damask py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
+      className="bg-damask py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
     >
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
         <ScrollReveal variant="fade-right" delay={80} className="order-2 lg:order-1 lg:col-span-5">
@@ -44,7 +44,7 @@ export default function VenueSection() {
                 href={VENUE_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm min-h-[44px] font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change"
               >
                 <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                   location_on

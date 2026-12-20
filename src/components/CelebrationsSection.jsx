@@ -4,7 +4,7 @@ export default function CelebrationsSection() {
   return (
     <section
       id="celebrations"
-      className="bg-damask py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
+      className="bg-damask py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
     >
       <div className="max-w-4xl mx-auto flex flex-col items-center gap-gutter-md lg:gap-gutter-xl">
         <ScrollReveal
@@ -44,7 +44,7 @@ export default function CelebrationsSection() {
             data-component-id="card-celebration"
             data-component-type="card"
             data-component-variant="celebration"
-            className="h-full rounded-lg bg-light-surface-container-lowest border border-accent shadow-[0_4px_18px_rgba(110,13,27,0.06)] p-gutter-lg lg:p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-xs lg:gap-gutter-sm"
+            className="h-full rounded-lg bg-light-surface-container-lowest border border-accent shadow-[0_4px_18px_rgba(110,13,27,0.06)] p-5 sm:p-gutter-lg lg:p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-xs lg:gap-gutter-sm"
           >
             <span
               className="material-symbols-outlined text-headline-md lg:text-headline-lg text-light-secondary"
@@ -64,7 +64,7 @@ export default function CelebrationsSection() {
             >
               Thursday
             </span>
-            <div className="flex items-center justify-center gap-gutter-sm py-gutter-xs">
+            <div className="flex flex-wrap items-center justify-center gap-gutter-sm py-gutter-xs">
               <span className="font-headline text-display-lg-mobile lg:text-display-lg text-light-primary tabular-nums">
                 1
               </span>
@@ -98,7 +98,7 @@ export default function CelebrationsSection() {
             data-component-id="card-celebration-crimson"
             data-component-type="card"
             data-component-variant="celebration-crimson"
-            className="bg-crimson-damask h-full rounded-lg text-light-on-primary border border-accent shadow-[0_4px_18px_rgba(110,13,27,0.12)] p-gutter-lg lg:p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-xs lg:gap-gutter-sm"
+            className="bg-crimson-damask h-full rounded-lg text-light-on-primary border border-accent shadow-[0_4px_18px_rgba(110,13,27,0.12)] p-5 sm:p-gutter-lg lg:p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-xs lg:gap-gutter-sm"
           >
             <div className="flex flex-col items-center gap-gutter-xs lg:gap-gutter-sm">
               <span
@@ -119,7 +119,7 @@ export default function CelebrationsSection() {
               >
                 Thursday
               </span>
-              <div className="flex items-center justify-center gap-gutter-sm py-gutter-xs">
+              <div className="flex flex-wrap items-center justify-center gap-gutter-sm py-gutter-xs">
                 <span className="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-primary-container tabular-nums">
                   1
                 </span>

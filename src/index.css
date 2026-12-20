@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -150,6 +171,18 @@
   }
   .bg-crimson-damask {
     background-size: 100% 100%, 380px auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .font-arabic {
+    line-height: 1.7;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .scroll-more-pill {
+    bottom: max(0.65rem, env(safe-area-inset-bottom));
   }
 }
 

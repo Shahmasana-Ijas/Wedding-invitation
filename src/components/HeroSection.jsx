@@ -5,17 +5,17 @@ export default function HeroSection() {
   return (
     <section
       id="top"
-      className="bg-damask-rich py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl border-b border-accent"
+      className="bg-damask-rich pt-[max(3.5rem,calc(env(safe-area-inset-top)+2.75rem))] pb-20 sm:py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl border-b border-accent"
     >
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
         {/* Bismillah, Couple & Parents, Date Callout */}
-        <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left gap-gutter-md lg:gap-gutter-lg">
+        <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left gap-gutter-md lg:gap-gutter-lg min-w-0">
           <ScrollReveal
             variant="fade-up"
             innerClassName="flex flex-col items-center lg:items-start gap-gutter-sm lg:gap-gutter-md"
           >
             <p
-              className="font-arabic text-headline-md lg:text-headline-lg text-light-primary lg:text-left"
+              className="font-arabic text-[clamp(1.3rem,5.4vw,1.875rem)] text-light-primary lg:text-left"
               dir="rtl"
               lang="ar"
             >
@@ -23,23 +23,31 @@ export default function HeroSection() {
             </p>
             <span
               data-design-text-token="label-sm"
-              className="font-label text-label-sm uppercase tracking-[0.14em] text-light-secondary"
+              className="font-label text-[10.5px] min-[360px]:text-label-sm uppercase tracking-[0.14em] text-light-secondary"
             >
               <span className="lg:hidden">With the Blessings of Allah</span>
               <span className="hidden lg:inline">With the Blessings of Allah · Nikah Invitation</span>
             </span>
           </ScrollReveal>
 
-          {/* Mobile-only Arch Placement (mirrors Mobile layout order) */}
-          <ScrollReveal variant="scale-in" delay={100} className="w-full max-w-[260px] lg:hidden">
-            <div className="p-1.5 rounded-t-full rounded-b-lg border-2 border-accent bg-crimson-damask shadow-[0_10px_28px_rgba(74,0,12,0.22)] animate-arch-float">
-              <div className="p-0.5 rounded-t-full rounded-b-md border border-light-secondary-container/50">
-                <img
-                  src={ARCH_IMAGE_URL}
-                  alt="Shahma Sanah and Muhammed Ijas framed inside an embossed crimson and gold archway with velvet crimson roses"
-                  className="w-full aspect-[3/4] object-cover rounded-t-full rounded-b-sm"
-                />
-              </div>
+          {/* Mobile-only Frameless Watercolor Wedding Portrait */}
+          <ScrollReveal
+            variant="scale-in"
+            delay={100}
+            className="w-full max-w-[min(320px,84vw)] sm:max-w-[360px] lg:hidden mix-blend-multiply"
+          >
+            <div className="relative aspect-[3/4] animate-arch-float">
+              <img
+                src={ARCH_IMAGE_URL}
+                alt="Shahma Sanah and Muhammed Ijas"
+                className="w-full h-full object-contain brightness-[1.02]"
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 88% 92% at 50% 54%, black 78%, transparent 100%)',
+                  maskImage:
+                    'radial-gradient(ellipse 88% 92% at 50% 54%, black 78%, transparent 100%)',
+                }}
+              />
             </div>
           </ScrollReveal>
 
@@ -54,7 +62,7 @@ export default function HeroSection() {
                 data-component-type="typography"
                 data-component-variant="display"
                 data-design-text-token="display-xl"
-                className="font-script text-display-xl-mobile lg:text-display-xl text-light-primary"
+                className="font-script text-[clamp(2.15rem,9vw,2.9rem)] lg:text-[clamp(3.35rem,5.2vw,4.5rem)] leading-[1.18] text-light-primary break-words"
               >
                 Shahma Sanah
               </h1>
@@ -80,7 +88,7 @@ export default function HeroSection() {
             <div className="flex flex-col gap-gutter-xs">
               <p
                 data-design-text-token="display-xl"
-                className="font-script text-display-xl-mobile lg:text-display-xl text-light-primary"
+                className="font-script text-[clamp(2.15rem,9vw,2.9rem)] lg:text-[clamp(3.35rem,5.2vw,4.5rem)] leading-[1.18] text-light-primary break-words"
               >
                 Muhammed Ijas
               </p>
@@ -98,34 +106,34 @@ export default function HeroSection() {
             variant="fade-up"
             delay={200}
             className="w-full max-w-xl"
-            innerClassName="w-full rounded-lg bg-light-surface-container-lowest border border-accent shadow-[0_2px_14px_rgba(110,13,27,0.05)] p-gutter-md lg:p-gutter-lg grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm lg:gap-gutter-md items-center text-center lg:text-left"
+            innerClassName="w-full rounded-lg bg-light-surface-container-lowest border border-accent shadow-[0_2px_14px_rgba(110,13,27,0.05)] p-3 sm:p-gutter-md lg:p-gutter-lg grid grid-cols-1 min-[300px]:grid-cols-2 sm:grid-cols-3 gap-gutter-sm lg:gap-gutter-md items-center text-center lg:text-left"
           >
-            <div className="flex flex-col gap-gutter-xs border-r border-accent/40 pr-gutter-sm lg:pr-gutter-md">
+            <div className="flex flex-col gap-gutter-xs min-[300px]:border-r min-[300px]:border-accent/40 min-[300px]:pr-gutter-sm lg:pr-gutter-md border-b min-[300px]:border-b-0 border-accent/30 pb-2 min-[300px]:pb-0">
               <span
                 data-design-text-token="label-sm"
-                className="font-label text-label-sm uppercase text-light-secondary"
+                className="font-label text-[10.5px] min-[360px]:text-label-sm uppercase text-light-secondary"
               >
                 Thursday
               </span>
               <span
                 data-design-text-token="headline-md"
-                className="font-headline text-headline-lg-mobile lg:text-headline-md text-light-primary tabular-nums"
+                className="font-headline text-[clamp(1.05rem,4.6vw,1.375rem)] lg:text-headline-md text-light-primary tabular-nums"
               >
                 <span className="lg:hidden">Apr 1, 2027</span>
                 <span className="hidden lg:inline">April 1, 2027</span>
               </span>
             </div>
-            <div className="flex flex-col gap-gutter-xs pl-gutter-sm lg:pl-0 sm:border-r sm:border-accent/40 sm:pr-gutter-md">
+            <div className="flex flex-col gap-gutter-xs min-[300px]:pl-gutter-sm lg:pl-0 sm:border-r sm:border-accent/40 sm:pr-gutter-md">
               <span
                 data-design-text-token="label-sm"
-                className="font-label text-label-sm uppercase text-light-secondary"
+                className="font-label text-[10.5px] min-[360px]:text-label-sm uppercase text-light-secondary"
               >
                 <span className="lg:hidden">Nikah Time</span>
                 <span className="hidden lg:inline">Ceremony</span>
               </span>
               <span
                 data-design-text-token="headline-md"
-                className="font-headline text-headline-lg-mobile lg:text-headline-md text-light-on-surface tabular-nums"
+                className="font-headline text-[clamp(1.05rem,4.6vw,1.375rem)] lg:text-headline-md text-light-on-surface tabular-nums"
               >
                 11:00 AM
               </span>
@@ -183,21 +191,25 @@ export default function HeroSection() {
           </ScrollReveal>
         </div>
 
-        {/* Desktop-only Right Column: Royal Crimson & Gold Arch */}
+        {/* Desktop-only Right Column: Frameless Watercolor Wedding Portrait */}
         <ScrollReveal
           variant="scale-in"
           delay={180}
-          className="hidden lg:flex lg:col-span-5 justify-center"
+          className="hidden lg:flex lg:col-span-5 justify-center mix-blend-multiply"
           innerClassName="w-full flex justify-center"
         >
-          <div className="w-full max-w-md p-2 rounded-t-full rounded-b-lg border-2 border-accent shadow-[0_14px_38px_rgba(74,0,12,0.22)] bg-crimson-damask animate-arch-float">
-            <div className="p-1 rounded-t-full rounded-b-md border border-light-secondary-container/50">
-              <img
-                src={ARCH_IMAGE_URL}
-                alt="Shahma Sanah and Muhammed Ijas framed inside an embossed crimson and gold archway with velvet crimson roses"
-                className="w-full aspect-[3/4] object-cover rounded-t-full rounded-b-sm"
-              />
-            </div>
+          <div className="w-full max-w-[clamp(360px,34vw,490px)] aspect-[3/4] animate-arch-float">
+            <img
+              src={ARCH_IMAGE_URL}
+              alt="Shahma Sanah and Muhammed Ijas"
+              className="w-full h-full object-contain brightness-[1.02]"
+              style={{
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 88% 92% at 50% 54%, black 78%, transparent 100%)',
+                maskImage:
+                  'radial-gradient(ellipse 88% 92% at 50% 54%, black 78%, transparent 100%)',
+              }}
+            />
           </div>
         </ScrollReveal>
       </div>

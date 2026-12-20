@@ -56,11 +56,11 @@ export default function RsvpSection() {
   return (
     <section
       id="rsvp"
-      className="bg-damask-rich py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl scroll-reveal"
+      className="bg-damask-rich py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl scroll-reveal"
     >
       <ScrollReveal variant="scale-in" delay={80} className="max-w-2xl mx-auto">
         <div className="rounded-lg bg-light-surface-container-lowest border border-accent shadow-[0_4px_20px_rgba(110,13,27,0.07)] p-gutter-xs lg:p-gutter-sm">
-          <div className="rounded-md border border-accent/50 p-gutter-lg lg:p-gutter-xl overflow-hidden">
+          <div className="rounded-md border border-accent/50 p-4 sm:p-gutter-lg lg:p-gutter-xl overflow-hidden">
             <div
               style={{
                 height: panelHeight !== null ? `${panelHeight}px` : 'auto',
@@ -156,7 +156,7 @@ export default function RsvpSection() {
 
                 <div className="flex flex-col gap-gutter-md">
                   <label className="flex flex-col gap-gutter-xs">
-                    <span className="flex items-center gap-gutter-sm">
+                    <span className="flex flex-wrap items-center gap-x-gutter-sm gap-y-0.5">
                       <span
                         data-design-text-token="label-sm"
                         className="font-label text-label-sm uppercase tracking-widest text-light-secondary"
@@ -177,12 +177,12 @@ export default function RsvpSection() {
                       value={name}
                       onChange={(e) => dispatch(setName(e.target.value))}
                       placeholder="Your name"
-                      className="w-full rounded-sm border border-accent bg-light-surface px-gutter-md py-gutter-sm font-body italic text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      className="w-full rounded-sm border border-accent bg-light-surface px-gutter-md py-gutter-sm min-h-[46px] font-body italic text-base sm:text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                     />
                   </label>
 
                   <label className="flex flex-col gap-gutter-xs">
-                    <span className="flex items-center gap-gutter-sm">
+                    <span className="flex flex-wrap items-center gap-x-gutter-sm gap-y-0.5">
                       <span
                         data-design-text-token="label-sm"
                         className="font-label text-label-sm uppercase tracking-widest text-light-secondary"
@@ -203,7 +203,7 @@ export default function RsvpSection() {
                       value={phone}
                       onChange={(e) => dispatch(setPhone(e.target.value))}
                       placeholder="+91 98470 00000"
-                      className="w-full rounded-sm border border-accent bg-light-surface px-gutter-md py-gutter-sm font-body italic text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                      className="w-full rounded-sm border border-accent bg-light-surface px-gutter-md py-gutter-sm min-h-[46px] font-body italic text-base sm:text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                     />
                   </label>
                 </div>
@@ -218,12 +218,12 @@ export default function RsvpSection() {
                     How many family members will attend?
                   </p>
 
-                  <div className="flex items-center justify-center gap-gutter-lg lg:gap-gutter-xl">
+                  <div className="flex items-center justify-center gap-5 sm:gap-gutter-lg lg:gap-gutter-xl">
                     <button
                       type="button"
                       onClick={() => dispatch(decrementGuests())}
                       aria-label="Decrease family members"
-                      className="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface-variant inline-flex items-center justify-center hover:border-accent hover:text-light-primary transition-colors duration-state-change ease-state-change"
+                      className="w-11 h-11 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface-variant inline-flex items-center justify-center hover:border-accent hover:text-light-primary transition-colors duration-state-change ease-state-change"
                     >
                       <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                         remove
@@ -242,7 +242,7 @@ export default function RsvpSection() {
                       type="button"
                       onClick={() => dispatch(incrementGuests())}
                       aria-label="Increase family members"
-                      className="w-10 h-10 rounded-full border border-accent bg-light-surface-container-lowest text-light-primary inline-flex items-center justify-center hover:bg-light-surface transition-colors duration-state-change ease-state-change"
+                      className="w-11 h-11 rounded-full border border-accent bg-light-surface-container-lowest text-light-primary inline-flex items-center justify-center hover:bg-light-surface transition-colors duration-state-change ease-state-change"
                     >
                       <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                         add

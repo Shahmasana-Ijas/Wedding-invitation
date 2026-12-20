@@ -33,7 +33,7 @@ export default function StoryCountdownSection() {
   return (
     <section
       id="story"
-      className="bg-damask py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
+      className="bg-damask py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl border-b border-accent scroll-reveal"
     >
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
         <ScrollReveal
@@ -74,7 +74,7 @@ export default function StoryCountdownSection() {
           className="lg:col-span-5"
           innerClassName="rounded-lg lg:rounded-xl bg-light-surface-container-lowest border border-accent shadow-[0_2px_14px_rgba(110,13,27,0.05)] p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-sm lg:gap-gutter-md"
         >
-          <div className="flex items-center justify-between gap-gutter-sm lg:border-b lg:border-accent/40 lg:pb-gutter-sm">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm lg:border-b lg:border-accent/40 lg:pb-gutter-sm">
             <span
               data-design-text-token="label-sm"
               className="font-label text-label-sm uppercase text-light-secondary"
@@ -90,20 +90,20 @@ export default function StoryCountdownSection() {
             </span>
           </div>
           <div
-            className="grid grid-cols-4 lg:grid-cols-2 gap-gutter-sm lg:gap-gutter-md"
+            className="grid grid-cols-2 min-[340px]:grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-gutter-sm lg:gap-gutter-md"
             aria-label="Countdown to the wedding"
           >
             {units.map((unit) => (
               <div
                 key={unit.desktopLabel}
-                className="rounded-md bg-light-surface border border-accent/45 py-gutter-sm px-gutter-xs lg:p-gutter-md text-center"
+                className="rounded-md bg-light-surface border border-accent/45 py-gutter-sm px-1 sm:px-gutter-xs lg:p-gutter-md text-center min-w-0"
               >
-                <div className="font-headline text-headline-md lg:text-headline-lg text-light-primary tabular-nums">
+                <div className="font-headline text-[clamp(1.15rem,5vw,1.375rem)] lg:text-headline-lg text-light-primary tabular-nums">
                   {unit.value}
                 </div>
                 <div
                   data-design-text-token="label-sm"
-                  className="font-label text-label-sm uppercase text-light-on-surface-variant"
+                  className="font-label text-[10px] min-[360px]:text-label-sm uppercase text-light-on-surface-variant"
                 >
                   <span className="lg:hidden">{unit.mobileLabel}</span>
                   <span className="hidden lg:inline">{unit.desktopLabel}</span>

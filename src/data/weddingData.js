@@ -1,6 +1,6 @@
 export const WEDDING_TARGET_ISO = '2027-04-01T11:00:00+05:30';
 
-export const ARCH_IMAGE_URL = '/images/floral-arch.jpg';
+export const ARCH_IMAGE_URL = '/images/couple-watercolor.jpg';
 
 export const VENUE_IMAGE_URL = '/images/venue-hall.jpg';
 

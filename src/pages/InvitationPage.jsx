@@ -29,7 +29,7 @@ export default function InvitationPage() {
   }, [hash]);
 
   return (
-    <div className="bg-damask min-h-screen flex flex-col overflow-x-clip">
+    <div className="bg-damask min-h-[100dvh] flex flex-col overflow-x-clip">
       <DoorEntranceOverlay />
       <HeroSection />
       <StoryCountdownSection />

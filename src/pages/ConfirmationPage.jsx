@@ -21,11 +21,11 @@ export default function ConfirmationPage() {
     displayGuestCount === 1 ? '1 Family Member' : `${displayGuestCount} Family Members`;
 
   return (
-    <div className="bg-damask-rich min-h-screen flex flex-col justify-between overflow-x-clip">
-      <main className="flex-1 flex items-center justify-center py-section-sm lg:py-section-lg px-gutter-lg lg:px-gutter-xl">
+    <div className="bg-damask-rich min-h-[100dvh] flex flex-col justify-between overflow-x-clip">
+      <main className="flex-1 flex items-center justify-center py-section-sm lg:py-section-lg px-4 sm:px-gutter-lg lg:px-gutter-xl">
         <ScrollReveal variant="scale-in" className="w-full max-w-2xl mx-auto">
           <div className="rounded-lg bg-light-surface-container-lowest border border-accent shadow-[0_4px_20px_rgba(110,13,27,0.07)] p-gutter-xs lg:p-gutter-sm">
-            <div className="rounded-md border border-accent/50 p-gutter-lg lg:p-gutter-xl flex flex-col items-center text-center gap-gutter-md lg:gap-gutter-lg">
+            <div className="rounded-md border border-accent/50 p-4 sm:p-gutter-lg lg:p-gutter-xl flex flex-col items-center text-center gap-gutter-md lg:gap-gutter-lg">
               {/* Top-left Back Link */}
               <div className="w-full flex items-center justify-start">
                 <Link
@@ -79,12 +79,12 @@ export default function ConfirmationPage() {
                     </span>
                     <span
                       data-design-text-token="title-lg"
-                      className="font-title text-title-lg text-light-on-surface"
+                      className="font-title text-title-lg text-light-on-surface break-words min-w-0"
                     >
                       {displayName}
                     </span>
                   </div>
-                  <div className="flex flex-col gap-gutter-xs">
+                  <div className="flex flex-col gap-gutter-xs min-w-0">
                     <span
                       data-design-text-token="label-sm"
                       className="font-label text-label-sm uppercase tracking-widest text-light-secondary"
@@ -93,7 +93,7 @@ export default function ConfirmationPage() {
                     </span>
                     <span
                       data-design-text-token="title-lg"
-                      className="font-title text-title-lg tabular-nums text-light-on-surface"
+                      className="font-title text-title-lg tabular-nums text-light-on-surface break-all min-w-0"
                     >
                       {displayPhone}
                     </span>
