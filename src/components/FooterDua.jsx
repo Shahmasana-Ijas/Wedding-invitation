@@ -56,8 +56,8 @@ export default function FooterDua() {
           </span>
 
           <div className="flex flex-col items-center gap-1">
-            {/* Balanced 2+2 rows on mobile, single row on md+ with zero dangling dots */}
-            <div className="font-body text-[11px] lg:text-[11.5px] leading-4 text-light-on-primary/90 flex flex-col md:flex-row items-center justify-center gap-y-0.5 md:gap-x-2">
+            {/* Balanced rows on mobile (2+2+1) and wrapping cleanly on larger screens */}
+            <div className="font-body text-[11px] lg:text-[11.5px] leading-4 text-light-on-primary/90 flex flex-col items-center justify-center gap-y-0.5 md:flex-row md:flex-wrap md:gap-x-2">
               <div className="flex items-center justify-center gap-1.5 sm:gap-2">
                 <span>{WITH_LOVE_COUPLES[0]}</span>
                 <span className="text-light-secondary-container/70" aria-hidden="true">·</span>
@@ -69,6 +69,12 @@ export default function FooterDua() {
                 <span className="text-light-secondary-container/70" aria-hidden="true">·</span>
                 <span>{WITH_LOVE_COUPLES[3]}</span>
               </div>
+              {WITH_LOVE_COUPLES.slice(4).map((couple) => (
+                <div key={couple} className="flex items-center justify-center gap-1.5 sm:gap-2">
+                  <span className="hidden md:inline text-light-secondary-container/70" aria-hidden="true">·</span>
+                  <span>{couple}</span>
+                </div>
+              ))}
             </div>
 
             <p className="font-body text-[10.5px] lg:text-[11px] leading-4 text-light-on-primary-container/85 flex flex-wrap items-center justify-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 pt-0.5">

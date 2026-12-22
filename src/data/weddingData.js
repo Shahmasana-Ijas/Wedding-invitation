@@ -60,6 +60,7 @@ export const WITH_LOVE_TITLE = 'With Love';
 export const WITH_LOVE_COUPLES = [
   'Jafar & Shaima',
   'Rayan Kutty & Kadeeja',
+  'Usman & Aysha',
   'Fahad & Shafna',
   'Jamsheer & Safana',
 ];

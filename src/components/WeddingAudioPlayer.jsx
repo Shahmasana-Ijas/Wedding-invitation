@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import weddingAudio from '../wedding.mpeg';
 
-const START_OFFSET_SECONDS = 12;
+const START_OFFSET_SECONDS = 10;
+const START_VOLUME = 0.08;
+const TARGET_VOLUME = 0.7;
+const FADE_IN_DURATION_MS = 4500;
 
 const WAVE_BARS = [
   { delay: '0ms', duration: '780ms' },
@@ -16,7 +19,41 @@ export default function WeddingAudioPlayer() {
   const toggleBtnRef = useRef(null);
   const hasInteractedRef = useRef(false);
   const hasStartedPlaybackRef = useRef(false);
+  const fadeFrameRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  const stopFade = () => {
+    if (fadeFrameRef.current !== null) {
+      cancelAnimationFrame(fadeFrameRef.current);
+      fadeFrameRef.current = null;
+    }
+  };
+
+  const fadeInVolume = (audio) => {
+    stopFade();
+    try {
+      audio.volume = START_VOLUME;
+    } catch {
+      return;
+    }
+    const startTime = performance.now();
+    const step = (now) => {
+      const progress = Math.min(1, (now - startTime) / FADE_IN_DURATION_MS);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      try {
+        audio.volume = START_VOLUME + (TARGET_VOLUME - START_VOLUME) * eased;
+      } catch {
+        fadeFrameRef.current = null;
+        return;
+      }
+      if (progress < 1 && !audio.paused) {
+        fadeFrameRef.current = requestAnimationFrame(step);
+      } else {
+        fadeFrameRef.current = null;
+      }
+    };
+    fadeFrameRef.current = requestAnimationFrame(step);
+  };
 
   const ensureStartOffset = (audio) => {
     if (!hasStartedPlaybackRef.current || audio.currentTime < START_OFFSET_SECONDS) {
@@ -31,7 +68,11 @@ export default function WeddingAudioPlayer() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.volume = 0.7;
+    try {
+      audio.volume = START_VOLUME;
+    } catch {
+      // Ignore if volume is read-only on this device (e.g. iOS Safari)
+    }
 
     const handleLoadedMetadata = () => {
       if (!hasStartedPlaybackRef.current && audio.duration > START_OFFSET_SECONDS) {
@@ -45,11 +86,13 @@ export default function WeddingAudioPlayer() {
       hasInteractedRef.current = true;
       try {
         ensureStartOffset(audio);
+        audio.volume = START_VOLUME;
         await audio.play();
         if (!hasStartedPlaybackRef.current && audio.currentTime < START_OFFSET_SECONDS) {
           audio.currentTime = START_OFFSET_SECONDS;
         }
         hasStartedPlaybackRef.current = true;
+        fadeInVolume(audio);
         setIsPlaying(true);
       } catch {
         hasInteractedRef.current = false;
@@ -59,6 +102,7 @@ export default function WeddingAudioPlayer() {
     audio.addEventListener('loadedmetadata', handleLoadedMetadata);
     document.addEventListener('click', handleFirstClick);
     return () => {
+      stopFade();
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
       document.removeEventListener('click', handleFirstClick);
     };
@@ -72,6 +116,7 @@ export default function WeddingAudioPlayer() {
     hasInteractedRef.current = true;
 
     if (!audio.paused) {
+      stopFade();
       audio.pause();
       setIsPlaying(false);
     } else {
@@ -79,11 +124,13 @@ export default function WeddingAudioPlayer() {
         if (!hasStartedPlaybackRef.current) {
           ensureStartOffset(audio);
         }
+        audio.volume = START_VOLUME;
         await audio.play();
         if (!hasStartedPlaybackRef.current && audio.currentTime < START_OFFSET_SECONDS) {
           audio.currentTime = START_OFFSET_SECONDS;
         }
         hasStartedPlaybackRef.current = true;
+        fadeInVolume(audio);
         setIsPlaying(true);
       } catch {
         setIsPlaying(false);
@@ -96,7 +143,9 @@ export default function WeddingAudioPlayer() {
     if (!audio) return;
     try {
       audio.currentTime = START_OFFSET_SECONDS;
+      audio.volume = START_VOLUME;
       await audio.play();
+      fadeInVolume(audio);
     } catch {
       setIsPlaying(false);
     }

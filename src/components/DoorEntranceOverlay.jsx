@@ -1,125 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
+import doorLatchAudioUrl from '../door-latch.mp3';
+import doorOpenAudioUrl from '../door-open.mp3';
 
 // Resets on every page refresh, stays opened during in-app route navigation
 let hasOpenedDoorsThisVisit = false;
 
+// Preload real-life recorded door latch & wooden door opening sounds
+const preloadedLatchAudio =
+  typeof Audio !== 'undefined' ? Object.assign(new Audio(doorLatchAudioUrl), { preload: 'auto' }) : null;
+const preloadedDoorOpenAudio =
+  typeof Audio !== 'undefined' ? Object.assign(new Audio(doorOpenAudioUrl), { preload: 'auto' }) : null;
+
 function playDoorOpenSound() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
+    const latch = preloadedLatchAudio || new Audio(doorLatchAudioUrl);
+    const doorOpen = preloadedDoorOpenAudio || new Audio(doorOpenAudioUrl);
 
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    // 1. Play real-life metal bolt / latch unlocking sound synced to the 3D aldrop
+    latch.currentTime = 0;
+    latch.volume = 0.85;
+    latch.play().catch(() => {});
+
+    // 2. Prime the real wooden door opening audio inside the click gesture (required for iOS Safari)
+    doorOpen.currentTime = 0;
+    doorOpen.volume = 0.9;
+    doorOpen.muted = true;
+    const primePromise = doorOpen.play();
+    if (primePromise && typeof primePromise.then === 'function') {
+      primePromise
+        .then(() => {
+          doorOpen.pause();
+          doorOpen.currentTime = 0;
+          doorOpen.muted = false;
+        })
+        .catch(() => {
+          doorOpen.muted = false;
+        });
+    } else {
+      doorOpen.pause();
+      doorOpen.currentTime = 0;
+      doorOpen.muted = false;
     }
-    const now = ctx.currentTime;
 
-    // 1. Soft metallic clink as the heavy brass flap lifts UP off the staple loop
-    const flapOsc = ctx.createOscillator();
-    const flapGain = ctx.createGain();
-    flapOsc.type = 'triangle';
-    flapOsc.frequency.setValueAtTime(1040, now);
-    flapOsc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
-    flapGain.gain.setValueAtTime(0.3, now);
-    flapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-    flapOsc.connect(flapGain);
-    flapGain.connect(ctx.destination);
-    flapOsc.start(now);
-    flapOsc.stop(now + 0.12);
-
-    // 2. Filtered metallic scrape as the brass rod slides RIGHT through the 4 brackets
-    const slideStart = now + 0.3;
-    const slideDuration = 0.62;
-    const bufferSize = Math.floor(ctx.sampleRate * slideDuration);
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const noiseData = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i += 1) {
-      noiseData[i] = Math.random() * 2 - 1;
-    }
-    const noiseSource = ctx.createBufferSource();
-    noiseSource.buffer = noiseBuffer;
-
-    const scrapeFilter = ctx.createBiquadFilter();
-    scrapeFilter.type = 'bandpass';
-    scrapeFilter.frequency.setValueAtTime(1550, slideStart);
-    scrapeFilter.frequency.linearRampToValueAtTime(2250, slideStart + slideDuration * 0.55);
-    scrapeFilter.frequency.linearRampToValueAtTime(1250, slideStart + slideDuration);
-    scrapeFilter.Q.setValueAtTime(4.8, slideStart);
-
-    const scrapeGain = ctx.createGain();
-    scrapeGain.gain.setValueAtTime(0.001, slideStart);
-    scrapeGain.gain.linearRampToValueAtTime(0.18, slideStart + 0.08);
-    scrapeGain.gain.linearRampToValueAtTime(0.16, slideStart + slideDuration - 0.1);
-    scrapeGain.gain.exponentialRampToValueAtTime(0.001, slideStart + slideDuration);
-
-    noiseSource.connect(scrapeFilter);
-    scrapeFilter.connect(scrapeGain);
-    scrapeGain.connect(ctx.destination);
-    noiseSource.start(slideStart);
-    noiseSource.stop(slideStart + slideDuration + 0.02);
-
-    // 3. Solid brass stop-clack as the flap collar hits the middle bracket (B2)
-    const stopTime = slideStart + slideDuration;
-    const stopOsc = ctx.createOscillator();
-    const stopGain = ctx.createGain();
-    stopOsc.type = 'triangle';
-    stopOsc.frequency.setValueAtTime(680, stopTime);
-    stopOsc.frequency.exponentialRampToValueAtTime(150, stopTime + 0.1);
-    stopGain.gain.setValueAtTime(0.42, stopTime);
-    stopGain.gain.exponentialRampToValueAtTime(0.001, stopTime + 0.12);
-    stopOsc.connect(stopGain);
-    stopGain.connect(ctx.destination);
-    stopOsc.start(stopTime);
-    stopOsc.stop(stopTime + 0.13);
-
-    // 4. Gravity drop tap as the released flap settles against the door
-    const dropTime = now + 1.09;
-    const dropOsc = ctx.createOscillator();
-    const dropGain = ctx.createGain();
-    dropOsc.type = 'triangle';
-    dropOsc.frequency.setValueAtTime(860, dropTime);
-    dropOsc.frequency.exponentialRampToValueAtTime(260, dropTime + 0.07);
-    dropGain.gain.setValueAtTime(0.24, dropTime);
-    dropGain.gain.exponentialRampToValueAtTime(0.001, dropTime + 0.08);
-    dropOsc.connect(dropGain);
-    dropGain.connect(ctx.destination);
-    dropOsc.start(dropTime);
-    dropOsc.stop(dropTime + 0.09);
-
-    // 5. Audible wooden door creak + heavy swing synced to the doors parting (starts ~1.36s)
-    const doorStart = now + 1.36;
-    const duration = 2.2;
-    const creakOsc = ctx.createOscillator();
-    const creakFilter = ctx.createBiquadFilter();
-    const creakGain = ctx.createGain();
-
-    creakOsc.type = 'sawtooth';
-    creakOsc.frequency.setValueAtTime(190, doorStart);
-    creakOsc.frequency.linearRampToValueAtTime(290, doorStart + 0.73);
-    creakOsc.frequency.linearRampToValueAtTime(155, doorStart + 1.73);
-
-    creakFilter.type = 'bandpass';
-    creakFilter.frequency.setValueAtTime(520, doorStart);
-    creakFilter.frequency.linearRampToValueAtTime(880, doorStart + 0.78);
-    creakFilter.frequency.linearRampToValueAtTime(380, doorStart + duration);
-    creakFilter.Q.setValueAtTime(6, doorStart);
-
-    creakGain.gain.setValueAtTime(0.001, doorStart);
-    creakGain.gain.linearRampToValueAtTime(0.28, doorStart + 0.25);
-    creakGain.gain.linearRampToValueAtTime(0.18, doorStart + 1.2);
-    creakGain.gain.exponentialRampToValueAtTime(0.001, doorStart + duration);
-
-    creakOsc.connect(creakFilter);
-    creakFilter.connect(creakGain);
-    creakGain.connect(ctx.destination);
-    creakOsc.start(doorStart);
-    creakOsc.stop(doorStart + duration);
-
-    setTimeout(() => {
-      ctx.close().catch(() => {});
-    }, 4100);
+    // 3. Play real wooden door opening sound exactly as the doors begin to swing open (~1320ms)
+    return setTimeout(() => {
+      try {
+        doorOpen.muted = false;
+        doorOpen.currentTime = 0;
+        doorOpen.volume = 0.9;
+        doorOpen.play().catch(() => {});
+      } catch {
+        // Ignore audio errors if blocked by browser
+      }
+    }, 1320);
   } catch {
-    // Ignore audio errors if blocked by browser
+    return null;
   }
 }
 
@@ -802,14 +737,79 @@ export default function DoorEntranceOverlay() {
   const timersRef = useRef([]);
 
   useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+
     if (phase === 'closed' || phase === 'unlocking') {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+
+      const prevHtml = {
+        overflow: html.style.overflow,
+        overscrollBehavior: html.style.overscrollBehavior,
+        touchAction: html.style.touchAction,
+        height: html.style.height,
+      };
+      const prevBody = {
+        overflow: body.style.overflow,
+        position: body.style.position,
+        top: body.style.top,
+        left: body.style.left,
+        right: body.style.right,
+        bottom: body.style.bottom,
+        width: body.style.width,
+        height: body.style.height,
+        overscrollBehavior: body.style.overscrollBehavior,
+        touchAction: body.style.touchAction,
+      };
+
+      html.style.overflow = 'hidden';
+      html.style.overscrollBehavior = 'none';
+      html.style.touchAction = 'none';
+      html.style.height = '100%';
+
+      body.style.overflow = 'hidden';
+      body.style.position = 'fixed';
+      body.style.top = '0';
+      body.style.left = '0';
+      body.style.right = '0';
+      body.style.bottom = '0';
+      body.style.width = '100%';
+      body.style.height = '100%';
+      body.style.overscrollBehavior = 'none';
+      body.style.touchAction = 'none';
+
+      const blockScroll = (e) => {
+        e.preventDefault();
+      };
+      document.addEventListener('touchmove', blockScroll, { passive: false });
+      document.addEventListener('wheel', blockScroll, { passive: false });
+
+      return () => {
+        document.removeEventListener('touchmove', blockScroll);
+        document.removeEventListener('wheel', blockScroll);
+
+        html.style.overflow = prevHtml.overflow;
+        html.style.overscrollBehavior = prevHtml.overscrollBehavior;
+        html.style.touchAction = prevHtml.touchAction;
+        html.style.height = prevHtml.height;
+
+        body.style.overflow = prevBody.overflow;
+        body.style.position = prevBody.position;
+        body.style.top = prevBody.top;
+        body.style.left = prevBody.left;
+        body.style.right = prevBody.right;
+        body.style.bottom = prevBody.bottom;
+        body.style.width = prevBody.width;
+        body.style.height = prevBody.height;
+        body.style.overscrollBehavior = prevBody.overscrollBehavior;
+        body.style.touchAction = prevBody.touchAction;
+      };
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
+
+    return undefined;
   }, [phase]);
 
   useEffect(() => {
@@ -828,7 +828,7 @@ export default function DoorEntranceOverlay() {
   const handleOpen = () => {
     if (phase !== 'closed') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    playDoorOpenSound();
+    const soundTimer = playDoorOpenSound();
     hasOpenedDoorsThisVisit = true;
     setPhase('unlocking');
 
@@ -839,26 +839,35 @@ export default function DoorEntranceOverlay() {
     const doneTimer = setTimeout(() => {
       setPhase('done');
     }, 1320 + 3200);
-    timersRef.current = [openTimer, doneTimer];
+    timersRef.current = [soundTimer, openTimer, doneTimer].filter(Boolean);
   };
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label="Open wedding invitation doors"
-      onClick={handleOpen}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleOpen();
-        }
-      }}
-      style={{ perspective: '2600px' }}
-      className={`fixed inset-0 z-[60] flex overflow-x-clip overflow-y-visible select-none cursor-pointer focus:outline-none ${
-        isUnlocked ? 'pointer-events-none' : ''
-      }`}
-    >
+    <>
+      {/* Opaque overscroll shield behind closed doors so nothing behind can ever peek during mobile toolbar shifts or bounce */}
+      {!isOpening && (
+        <div
+          aria-hidden="true"
+          className="fixed -inset-y-24 inset-x-0 z-[59] bg-crimson-damask pointer-events-none"
+        />
+      )}
+
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Open wedding invitation doors"
+        onClick={handleOpen}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpen();
+          }
+        }}
+        style={{ perspective: '2600px' }}
+        className={`fixed inset-0 w-full min-h-[100dvh] z-[60] flex overscroll-none select-none cursor-pointer focus:outline-none ${
+          isOpening ? 'overflow-x-clip overflow-y-visible' : 'overflow-hidden touch-none'
+        } ${isUnlocked ? 'pointer-events-none' : ''}`}
+      >
       <style>{`
         @keyframes aldropFlap3D {
           0% { transform: rotateX(0deg); }
@@ -1031,6 +1040,7 @@ export default function DoorEntranceOverlay() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
